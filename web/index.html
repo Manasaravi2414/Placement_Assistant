@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Placement Assistant</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <section class="auth-shell" id="auth-screen" aria-labelledby="auth-title">
+    <div class="auth-card">
+      <a class="brand auth-brand" href="/" aria-label="Placement Assistant">
+        <span class="brand-mark">P</span>
+        <span>Placement<span class="brand-light">Assistant</span></span>
+      </a>
+      <p class="eyebrow" id="auth-eyebrow">PRIVATE WORKSPACE</p>
+      <h1 id="auth-title">Welcome back</h1>
+      <p class="muted" id="auth-copy">Sign in to your local placement workspace.</p>
+      <p class="auth-error" id="auth-error" role="alert"></p>
+      <form class="auth-form" id="setup-form" hidden>
+        <label>Username<input name="username" maxlength="64" required autocomplete="username"></label>
+        <label>Password (at least 12 characters)<input name="password" type="password" minlength="12" maxlength="1024" required autocomplete="new-password"></label>
+        <label>Confirm password<input name="confirm_password" type="password" minlength="12" maxlength="1024" required autocomplete="new-password"></label>
+        <button class="button button-dark" type="submit">Create local account</button>
+      </form>
+      <form class="auth-form" id="login-form" hidden>
+        <label>Username<input name="username" maxlength="64" required autocomplete="username"></label>
+        <label>Password<input name="password" type="password" maxlength="1024" required autocomplete="current-password"></label>
+        <button class="button button-dark" type="submit">Sign in</button>
+      </form>
+      <p class="auth-footnote">Local-only account · Passwords are stored as salted hashes · Session expires after 12 hours</p>
+    </div>
+  </section>
+  <div id="app-shell" class="app-shell hidden">
+  <aside class="sidebar">
+    <a class="brand" href="/" aria-label="Placement Assistant home">
+      <span class="brand-mark">P</span>
+      <span>Placement<span class="brand-light">Assistant</span></span>
+    </a>
+    <p class="side-label">WORKSPACE</p>
+    <nav class="nav" aria-label="Main navigation">
+      <button class="nav-item active" data-view="overview"><span>◫</span> Overview</button>
+      <button class="nav-item" data-view="tasks"><span>✓</span> Tasks</button>
+      <button class="nav-item" data-view="problems"><span>⌘</span> Problem log</button>
+      <button class="nav-item" data-view="daily"><span>◷</span> Daily plan</button>
+      <button class="nav-item" data-view="habits"><span>✳</span> Habits</button>
+      <button class="nav-item" data-view="profile"><span>◎</span> Profile</button>
+    </nav>
+    <div class="privacy-card">
+      <span class="privacy-dot"></span>
+      <div><strong>Local-first</strong><small>Data stays on this device</small></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow" id="today-label">YOUR PLACEMENT WORKSPACE</p>
+        <h1 id="page-title">Overview</h1>
+      </div>
+      <div class="topbar-actions"><span class="signed-in-user" id="signed-in-user"></span><button class="button button-outline" id="logout-button" type="button">Log out</button><button class="button button-dark" id="refresh-button" type="button">Refresh data</button></div>
+    </header>
+    <p class="notice" id="notice" role="status" aria-live="polite"></p>
+
+    <section class="view active" id="view-overview">
+      <div class="welcome card">
+        <div>
+          <p class="eyebrow">MARCH 2027 TARGET · 12 LPA GOAL</p>
+          <h2 id="welcome-title">Your next step, made clear.</h2>
+          <p class="muted" id="welcome-copy">Your specialist agents work from your local trackers. No model or external API calls are enabled.</p>
+        </div>
+        <button class="button button-light" id="start-button" type="button">Build today's plan <span aria-hidden="true">→</span></button>
+      </div>
+
+      <div class="stats-grid" id="stats-grid"></div>
+      <article class="card">
+        <div class="section-heading"><div><p class="eyebrow">METRICS INTEGRITY</p><h2>Record coding snapshot</h2></div></div>
+        <p class="muted compact">Enter only the values you can report or verify. A saved snapshot is added to your local database and coding profile.</p>
+        <form id="coding-form" class="form-grid">
+          <label class="wide">As of date<input name="date" id="coding-date" type="date" required></label>
+          <fieldset class="approach">
+            <legend>LeetCode</legend>
+            <label>Total solved<input name="leetcode_total" type="number" min="0" step="1" placeholder="414"></label>
+            <label>Easy<input name="leetcode_easy" type="number" min="0" step="1" placeholder="283"></label>
+            <label>Medium<input name="leetcode_medium" type="number" min="0" step="1" placeholder="125"></label>
+            <label>Hard<input name="leetcode_hard" type="number" min="0" step="1" placeholder="6"></label>
+            <label class="wide">Contest rating<input name="leetcode_rating" type="number" min="0" step="1" placeholder="Optional"></label>
+          </fieldset>
+          <fieldset class="approach">
+            <legend>Codeforces</legend>
+            <label>Current rating<input name="codeforces_rating" type="number" min="0" step="1" placeholder="994"></label>
+            <label>Max rating<input name="codeforces_max_rating" type="number" min="0" step="1" placeholder="Optional"></label>
+            <label class="wide">Contests played<input name="codeforces_contests" type="number" min="0" step="1" placeholder="7"></label>
+          </fieldset>
+          <button class="button button-dark wide" type="submit">Save snapshot</button>
+        </form>
+      </article>
+      <div class="content-grid">
+        <article class="card">
+          <div class="section-heading"><div><p class="eyebrow">STAY ON TRACK</p><h2>Priority tasks</h2></div><button class="text-button" data-go="tasks">View all →</button></div>
+          <div id="overview-tasks" class="stack"></div>
+        </article>
+        <article class="card">
+          <div class="section-heading"><div><p class="eyebrow">UP NEXT</p><h2>Academic dates</h2></div></div>
+          <div id="overview-deadlines" class="stack"></div>
+        </article>
+      </div>
+      <article class="card project-card">
+        <div class="section-heading"><div><p class="eyebrow">RECRUITER LENS</p><h2>Project portfolio</h2></div><button class="button button-outline" id="gap-review-button" type="button">Review evidence</button></div>
+        <p class="muted compact">Unfilled fields are treated as unverified, not as confirmed missing features.</p>
+        <div id="project-list" class="project-list"></div>
+      </article>
+    </section>
+
+    <section class="view" id="view-tasks">
+      <div class="content-grid tasks-layout">
+        <article class="card">
+          <div class="section-heading"><div><p class="eyebrow">CAPTURE & PRIORITIZE</p><h2>Add a task</h2></div></div>
+          <form id="task-form" class="form-grid">
+            <label class="wide">Task title<input name="title" maxlength="300" required placeholder="e.g. Revise graph traversal patterns"></label>
+            <label>Priority<select name="priority"><option>P0</option><option>P1</option><option>P2</option><option>P3</option></select></label>
+            <label>Due date<input name="due_date" type="date"></label>
+            <label class="wide">Notes<textarea name="notes" rows="3" maxlength="2000" placeholder="Context or next action"></textarea></label>
+            <button class="button button-dark wide" type="submit">Save task</button>
+          </form>
+        </article>
+        <article class="card">
+          <div class="section-heading"><div><p class="eyebrow">YOUR QUEUE</p><h2>Master tasks</h2></div></div>
+          <div id="task-list" class="stack"></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="view" id="view-problems">
+      <article class="card">
+        <div class="section-heading"><div><p class="eyebrow">LEETCODE + GEEKSFORGEEKS</p><h2>Log a problem</h2></div></div>
+        <p class="muted">Track the link and each approach separately. Mark what you solved independently versus what required reviewing a solution in the notes.</p>
+        <form id="problem-form" class="form-grid">
+          <label>Platform<select name="platform"><option>LeetCode</option><option>GeeksforGeeks</option></select></label>
+          <label>Problem title<input name="title" required maxlength="300" placeholder="Problem name"></label>
+          <label class="wide">Problem link<input name="url" type="url" required placeholder="https://leetcode.com/problems/..."></label>
+          <label class="wide">Pattern<input name="pattern" maxlength="200" placeholder="e.g. sliding window"></label>
+          <fieldset class="approach"><legend>Brute</legend>
+            <label>Notes<textarea name="brute_notes" rows="2"></textarea></label>
+            <label>Time complexity<input name="brute_time" placeholder="e.g. O(n²)"></label>
+            <label>Space complexity<input name="brute_space" placeholder="e.g. O(1)"></label>
+          </fieldset>
+          <fieldset class="approach"><legend>Better</legend>
+            <label>Notes<textarea name="better_notes" rows="2"></textarea></label>
+            <label>Time complexity<input name="better_time" placeholder="e.g. O(n log n)"></label>
+            <label>Space complexity<input name="better_space" placeholder="e.g. O(n)"></label>
+          </fieldset>
+          <fieldset class="approach"><legend>Optimal</legend>
+            <label>Notes<textarea name="optimal_notes" rows="2" required></textarea></label>
+            <label>Time complexity<input name="optimal_time" placeholder="e.g. O(n)"></label>
+            <label>Space complexity<input name="optimal_space" placeholder="e.g. O(1)"></label>
+          </fieldset>
+          <button class="button button-dark wide" type="submit">Save problem record</button>
+        </form>
+      </article>
+      <article class="card">
+        <div class="section-heading"><div><p class="eyebrow">YOUR REASONING TRAIL</p><h2>Problem history</h2></div></div>
+        <div id="problem-list" class="problem-list"></div>
+      </article>
+    </section>
+
+    <section class="view" id="view-daily">
+      <div class="content-grid daily-layout">
+        <article class="card">
+          <div class="section-heading"><div><p class="eyebrow">PLAN · EXECUTE · REFLECT</p><h2>Daily alignment</h2></div><input id="daily-date" type="date" aria-label="Daily note date"></div>
+          <div class="button-row">
+            <button class="button button-outline" id="daily-start-button" type="button">Run morning planner</button>
+            <button class="button button-outline" id="wrap-up-button" type="button">Run wrap-up</button>
+          </div>
+          <form id="daily-form" class="form-grid">
+            <label class="wide">Core placement task<input name="placement_task"></label>
+            <label class="wide">Academic task<input name="academic_task"></label>
+            <label class="wide">20–30 min micro-study + exercise<input name="microstudy"></label>
+            <div class="wide"><p class="field-label">Habit check-ins</p><div id="habit-list" class="habit-list"></div></div>
+            <label class="wide">Problems solved (count, difficulty, pattern)<textarea name="problems_solved" rows="2"></textarea></label>
+            <label class="wide">Code written<textarea name="code_written" rows="2"></textarea></label>
+            <label class="wide">Tasks completed<textarea name="completed_tasks" rows="2"></textarea></label>
+            <label class="wide">Notes<textarea name="notes" rows="3"></textarea></label>
+            <label class="wide">Progress summary<textarea name="progress_summary" rows="2"></textarea></label>
+            <label class="wide">Tomorrow's continuity focus<input name="tomorrow_focus"></label>
+            <button class="button button-dark wide" type="submit">Save daily note</button>
+          </form>
+        </article>
+        <aside class="card coach-card">
+          <p class="eyebrow">SPECIALIST AGENTS</p>
+          <h2>Focused support</h2>
+          <ul class="agent-list">
+            <li><span class="agent-icon">01</span><span><strong>Daily planner</strong><small>Tasks, dates, habits</small></span></li>
+            <li><span class="agent-icon">02</span><span><strong>Progress sync</strong><small>Honest coding updates</small></span></li>
+            <li><span class="agent-icon">03</span><span><strong>Project reviewer</strong><small>Evidence-based gaps</small></span></li>
+            <li><span class="agent-icon">04</span><span><strong>Wrap-up coach</strong><small>Continuity for tomorrow</small></span></li>
+          </ul>
+          <div class="privacy-note"><strong>AI provider: disabled</strong><p>Agents currently use local rules and your local records only. No data leaves this device.</p></div>
+        </aside>
+      </div>
+    </section>
+    <section class="view" id="view-habits">
+      <div class="content-grid tasks-layout">
+        <article class="card">
+          <div class="section-heading"><div><p class="eyebrow">BUILD CONSISTENCY</p><h2 id="habit-form-title">Add a habit</h2></div></div>
+          <form id="habit-form" class="form-grid">
+            <label class="wide">Habit name<input name="name" maxlength="100" required placeholder="e.g. Read a book"></label>
+            <label class="wide">Daily target (optional)<input name="target" maxlength="200" placeholder="e.g. 20 minutes"></label>
+            <button class="button button-dark wide" type="submit" id="habit-save-button">Save habit</button>
+            <button class="button button-outline wide" type="button" id="habit-cancel-button" hidden>Cancel edit</button>
+          </form>
+          <p class="muted compact">Archived habits remain in earlier records but no longer appear in today's check-ins.</p>
+        </article>
+        <article class="card">
+          <div class="section-heading"><div><p class="eyebrow">YOUR ROUTINE</p><h2>Manage habits</h2></div></div>
+          <div id="habit-manager" class="stack"></div>
+        </article>
+      </div>
+    </section>
+    <section class="view" id="view-profile">
+      <article class="card">
+        <div class="section-heading"><div><p class="eyebrow">YOUR BASELINE</p><h2>Placement profile</h2></div><span class="muted" id="profile-username"></span></div>
+        <p class="muted">Profile values are read from Placement_Prep/profile.md and Placement_Prep/coding_profiles.md. Edit those source files to change your baseline.</p>
+        <div id="profile-details" class="profile-grid"></div>
+      </article>
+    </section>
+    <footer>Built around your records · Stored locally · No external AI calls</footer>
+  </main>
+  </div>
+</body>
+</html>
